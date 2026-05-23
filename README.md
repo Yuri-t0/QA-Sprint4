@@ -14,7 +14,7 @@ O **Rolê** é uma aplicação de gestão de eventos sociais desenvolvida durant
 
 Os testes manuais foram cadastrados no Azure Boards como **Test Cases**, cobrindo as funcionalidades principais do sistema.
 
-**Link do Azure Boards:** [inserir link aqui]
+**Link do Azure Boards:** [https://dev.azure.com/RM559223/Rolê]
 
 ### Casos de Teste
 
@@ -84,4 +84,5 @@ A automação foi realizada via **Postman**, cobrindo os principais fluxos da AP
 
 | Nome | RM |
 |------|----|
-| [Seu nome] | [Seu RM] |
+| [Yuri Ferreira] | [RM 559223] |
+| [Joao Vitor] | [RM 559223] |
