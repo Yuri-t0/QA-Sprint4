@@ -1,0 +1,104 @@
+{
+  "info": {
+    "_postman_id": "role-api-qa-sprint4-v4",
+    "name": "Rolê API - QA Testes Automatizados v4",
+    "description": "Coleção de testes automatizados para o sistema Rolê — Sprint Compliance & Quality Assurance (FIAP).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://role-api-production.up.railway.app", "type": "string" },
+    { "key": "eventoId", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "TA01 - Login com credenciais validas (Admin)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Status code deve ser 200', function () { pm.response.to.have.status(200); });",
+        "pm.test('Resposta deve ser HTML (sistema web)', function () { var ct = pm.response.headers.get('Content-Type'); pm.expect(ct).to.include('text/html'); });",
+        "pm.test('Cookie de sessao deve ser criado', function () { var cookies = pm.cookies.toObject(); pm.expect(Object.keys(cookies).length).to.be.above(0); });",
+        "pm.test('Resposta nao deve conter mensagem de erro de login', function () { pm.expect(pm.response.text()).to.not.include('Credenciais invalidas'); });"
+      ], "type": "text/javascript" } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+        "body": { "mode": "urlencoded", "urlencoded": [
+          { "key": "username", "value": "admin@role.com" },
+          { "key": "password", "value": "admin@Role2025" }
+        ]},
+        "url": { "raw": "{{baseUrl}}/login", "host": ["{{baseUrl}}"], "path": ["login"] }
+      }
+    },
+    {
+      "name": "TA02 - Acessar lista de Eventos autenticado",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Status code deve ser 200', function () { pm.response.to.have.status(200); });",
+        "pm.test('Resposta deve ser HTML', function () { var ct = pm.response.headers.get('Content-Type'); pm.expect(ct).to.include('text/html'); });",
+        "pm.test('Pagina deve conter conteudo de eventos', function () { var body = pm.response.text(); pm.expect(body).to.include('Eventos'); });",
+        "pm.test('Resposta nao deve redirecionar para login', function () { pm.expect(pm.response.code).to.not.equal(302); });"
+      ], "type": "text/javascript" } }],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/eventos", "host": ["{{baseUrl}}"], "path": ["eventos"] }
+      }
+    },
+    {
+      "name": "TA03 - Buscar resumo do Evento via API REST interna",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Status code deve ser 200', function () { pm.response.to.have.status(200); });",
+        "pm.test('Resposta deve estar em JSON', function () { pm.response.to.be.json; });",
+        "pm.test('Resposta deve conter campo id do evento', function () { var json = pm.response.json(); pm.expect(json).to.have.property('id'); });",
+        "pm.test('Resposta deve conter titulo ou nome do evento', function () { var json = pm.response.json(); var temTitulo = json.hasOwnProperty('titulo') || json.hasOwnProperty('nome') || json.hasOwnProperty('nomeEvento'); pm.expect(temTitulo).to.be.true; });"
+      ], "type": "text/javascript" } }],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/interno/eventos/{{eventoId}}/resumo", "host": ["{{baseUrl}}"], "path": ["api", "interno", "eventos", "{{eventoId}}", "resumo"] }
+      }
+    },
+    {
+      "name": "TA04 - Confirmar Presenca em Evento",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Status code deve ser 200 ou 302', function () { pm.expect(pm.response.code).to.be.oneOf([200, 302]); });",
+        "pm.test('Resposta nao deve conter erro de autenticacao', function () { var body = pm.response.text(); pm.expect(body).to.not.include('Access Denied'); });",
+        "pm.test('Requisicao foi processada pelo servidor', function () { pm.expect(pm.response.responseTime).to.be.below(10000); });",
+        "pm.test('Sessao ainda esta ativa', function () { pm.expect(pm.response.code).to.not.equal(401); });"
+      ], "type": "text/javascript" } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+        "body": { "mode": "urlencoded", "urlencoded": [] },
+        "url": { "raw": "{{baseUrl}}/eventos/{{eventoId}}/confirmar-presenca", "host": ["{{baseUrl}}"], "path": ["eventos", "{{eventoId}}", "confirmar-presenca"] }
+      }
+    },
+    {
+      "name": "TA05 - Login com credenciais invalidas (teste negativo)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Status code deve ser 200 ou 302', function () { pm.expect(pm.response.code).to.be.oneOf([200, 302]); });",
+        "pm.test('Sistema deve rejeitar credenciais invalidas', function () { var body = pm.response.text(); var redirectLocation = pm.response.headers.get('Location') || ''; var rejeitou = body.includes('error') || redirectLocation.includes('error'); pm.expect(rejeitou).to.be.true; });"
+      ], "type": "text/javascript" } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+        "body": { "mode": "urlencoded", "urlencoded": [
+          { "key": "username", "value": "admin@role.com" },
+          { "key": "password", "value": "senhaerrada123" }
+        ]},
+        "url": { "raw": "{{baseUrl}}/login", "host": ["{{baseUrl}}"], "path": ["login"] }
+      }
+    },
+    {
+      "name": "TA06 - Acessar pagina de Cadastro",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('Status code deve ser 200', function () { pm.response.to.have.status(200); });",
+        "pm.test('Resposta deve ser HTML', function () { var ct = pm.response.headers.get('Content-Type'); pm.expect(ct).to.include('text/html'); });",
+        "pm.test('Pagina de cadastro deve estar acessivel', function () { var body = pm.response.text(); pm.expect(body.length).to.be.above(100); });"
+      ], "type": "text/javascript" } }],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/cadastro", "host": ["{{baseUrl}}"], "path": ["cadastro"] }
+      }
+    }
+  ]
+}
